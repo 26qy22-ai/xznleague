@@ -112,57 +112,226 @@
     }
   }
 
+  // Overall order used for the Top 3 / 5 / 10 filters: the same ordering as the standings, across both regions.
+  function overallRanks(data) {
+    const rows = [...(data.standings.NA || []), ...(data.standings.EU || [])];
+    rows.sort((a, b) => b.pct - a.pct || b.w - a.w || a.l - b.l || a.name.localeCompare(b.name));
+    const ranks = {};
+    rows.forEach((r, i) => (ranks[r.name] = i + 1));
+    return ranks;
+  }
+
+  // A person's name as a blue, underlined link to their Discord profile.
+  function personNode(p) {
+    if (!p || !p.id) return el("span", "person-plain", p ? p.name : "");
+    const a = el("a", "person", p.name);
+    a.href = "https://discord.com/users/" + encodeURIComponent(p.id);
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  }
+
+  const FILTER_GROUPS = [
+    { key: "top", label: "Top", options: [["3", "Top 3"], ["5", "Top 5"], ["10", "Top 10"]] },
+    { key: "region", label: "Region", options: [["NA", "NA"], ["EU", "EU"]] },
+    { key: "order", label: "Order", options: [["az", "A-Z"], ["za", "Z-A"]] },
+  ];
+
   function renderTeams(data, body) {
     body.replaceChildren();
     if (!data.franchises.length) {
       showStatus(body, "No teams yet.");
       return;
     }
+    const ranks = overallRanks(data);
+    const state = { search: "", top: null, region: null, order: null };
+
+    // Controls: search, then the filter chips. Clicking an active chip turns it off.
+    const controls = el("div", "controls");
+    const search = el("input", "search");
+    search.type = "search";
+    search.placeholder = "Search teams, owners, coaches or players";
+    search.setAttribute("aria-label", "Search teams");
+    search.addEventListener("input", () => { state.search = search.value.trim().toLowerCase(); draw(); });
+    controls.appendChild(search);
+
+    const chipRows = el("div", "chips");
+    const groupKeys = { top: "top", region: "region", order: "order" };
+    const chips = [];
+    for (const group of FILTER_GROUPS) {
+      for (const [value, text] of group.options) {
+        const chip = el("button", "chip", text);
+        chip.type = "button";
+        chip.setAttribute("aria-pressed", "false");
+        const key = groupKeys[group.key];
+        chip.addEventListener("click", () => {
+          // Picking a chip sets its group to that value; picking it again clears the group.
+          state[key] = state[key] === value ? null : value;
+          for (const c of chips) c.chip.setAttribute("aria-pressed", String(state[c.key] === c.value));
+          draw();
+        });
+        chips.push({ chip, key, value });
+        chipRows.appendChild(chip);
+      }
+    }
+    controls.appendChild(chipRows);
+    const count = el("div", "muted count");
+    controls.appendChild(count);
+    body.appendChild(controls);
+
     const grid = el("div", "grid");
-    for (const f of data.franchises) {
-      const card = el("div", "card");
-      const head = el("div", "franchise-head");
-      head.appendChild(iconNode(f.icon, f.name));
-      head.appendChild(el("h3", "", f.name));
-      head.appendChild(el("span", "tag", f.region));
-      card.appendChild(head);
+    body.appendChild(grid);
 
-      const rec = recordOf(data, f.name);
-      const stats = el("div", "record");
-      for (const [label, value] of [
-        ["Wins", rec.w],
-        ["Losses", rec.l],
-        ["Pct", pct(rec.pct)],
-        ["Rank", rec.rank ? "#" + rec.rank : "-"],
-      ]) {
-        const s = el("div", "stat");
-        s.appendChild(el("b", "", value));
-        s.appendChild(el("span", "", label));
-        stats.appendChild(s);
+    function matches(f) {
+      if (state.region && f.region !== state.region) return false;
+      if (state.top && !(ranks[f.name] <= Number(state.top))) return false;
+      if (state.search) {
+        const hay = [f.name, f.owner && f.owner.name, ...f.coaches.map((c) => c.name), ...f.players.map((p) => p.name)]
+          .filter(Boolean).join(" ").toLowerCase();
+        if (!hay.includes(state.search)) return false;
       }
-      card.appendChild(stats);
+      return true;
+    }
 
-      const games = teamGames(data, f.name);
-      card.appendChild(el("div", "sub-label", "Games"));
-      if (!games.length) {
-        card.appendChild(el("p", "muted", "No games yet."));
-      } else {
-        const list = el("div", "team-games");
-        for (const g of games) list.appendChild(gameLine(g, f.name));
-        card.appendChild(list);
+    function draw() {
+      let list = data.franchises.filter(matches);
+      if (state.order === "az") list.sort((a, b) => a.name.localeCompare(b.name));
+      else if (state.order === "za") list.sort((a, b) => b.name.localeCompare(a.name));
+      else list.sort((a, b) => (ranks[a.name] || 999) - (ranks[b.name] || 999));
+      count.textContent = list.length + " of " + data.franchises.length + " teams";
+      grid.replaceChildren();
+      if (!list.length) {
+        grid.appendChild(el("div", "status", "No teams match those filters."));
+        return;
       }
+      for (const f of list) grid.appendChild(teamCard(data, f));
+    }
 
-      card.appendChild(el("div", "sub-label", "Players"));
-      if (!f.players.length) {
-        card.appendChild(el("p", "muted", "No players listed yet."));
-      } else {
-        const chips = el("div", "players");
-        for (const p of f.players) chips.appendChild(el("span", "player", p));
-        card.appendChild(chips);
+    draw();
+  }
+
+  function teamCard(data, f) {
+    const card = el("div", "card");
+    const head = el("div", "franchise-head");
+    head.appendChild(iconNode(f.icon, f.name));
+    head.appendChild(el("h3", "", f.name));
+    head.appendChild(el("span", "tag", f.region));
+    card.appendChild(head);
+
+    const rec = recordOf(data, f.name);
+    const stats = el("div", "record");
+    for (const [label, value] of [
+      ["Wins", rec.w],
+      ["Losses", rec.l],
+      ["Pct", pct(rec.pct)],
+      ["Rank", rec.rank ? "#" + rec.rank : "-"],
+    ]) {
+      const s = el("div", "stat");
+      s.appendChild(el("b", "", value));
+      s.appendChild(el("span", "", label));
+      stats.appendChild(s);
+    }
+    card.appendChild(stats);
+
+    const games = teamGames(data, f.name);
+    card.appendChild(el("div", "sub-label", "Games"));
+    if (!games.length) {
+      card.appendChild(el("p", "muted", "No games yet."));
+    } else {
+      const list = el("div", "team-games");
+      for (const g of games) list.appendChild(gameLine(g, f.name));
+      card.appendChild(list);
+    }
+
+    card.appendChild(el("div", "sub-label", "Owner"));
+    if (!f.owner) {
+      card.appendChild(el("p", "muted", "No owner listed."));
+    } else {
+      const line = el("div", "people");
+      line.appendChild(personNode(f.owner));
+      card.appendChild(line);
+    }
+
+    card.appendChild(el("div", "sub-label", "Coaches"));
+    if (!f.coaches.length) {
+      card.appendChild(el("p", "muted", "No coaches listed."));
+    } else {
+      const list = el("div", "people");
+      for (const c of f.coaches) {
+        const row = el("div", "coach");
+        row.appendChild(personNode(c));
+        row.appendChild(el("span", "tag", c.role));
+        list.appendChild(row);
       }
+      card.appendChild(list);
+    }
+
+    card.appendChild(el("div", "sub-label", "Players"));
+    if (!f.players.length) {
+      card.appendChild(el("p", "muted", "No players listed yet."));
+    } else {
+      const chips = el("div", "players");
+      for (const p of f.players) {
+        const chip = el("span", "player");
+        chip.appendChild(personNode(p));
+        chips.appendChild(chip);
+      }
+      card.appendChild(chips);
+    }
+    return card;
+  }
+
+  function renderProof(data, body) {
+    body.replaceChildren();
+    const items = data.proof || [];
+    if (!items.length) {
+      body.appendChild(el("div", "proof-empty", "Box scores from /report will appear here."));
+      return;
+    }
+    const grid = el("div", "proof-grid");
+    for (const p of items) {
+      const card = el("div", "card proof-card");
+      const title = "Wk " + (p.week ?? "-") + ": " + p.home + " " + (p.hp ?? "-") + " - " + (p.ap ?? "-") + " " + p.away;
+      card.appendChild(el("div", "proof-title", title));
+      const link = el("a");
+      link.href = API_BASE + p.image;
+      link.target = "_blank";
+      link.rel = "noopener";
+      const img = el("img", "proof-img");
+      img.src = API_BASE + p.image;
+      img.alt = title;
+      img.loading = "lazy";
+      link.appendChild(img);
+      card.appendChild(link);
       grid.appendChild(card);
     }
     body.appendChild(grid);
+  }
+
+  function renderMoves(data, body) {
+    body.replaceChildren();
+    const moves = data.moves || { transactions: [], demands: [] };
+    const sections = [
+      ["Transactions", moves.transactions, "No transactions yet."],
+      ["Demands", moves.demands, "No demands yet."],
+    ];
+    for (const [title, items, empty] of sections) {
+      const card = el("div", "card");
+      card.appendChild(el("div", "panel-title", title));
+      if (!items.length) {
+        card.appendChild(el("p", "muted", empty));
+      } else {
+        const list = el("div", "moves");
+        for (const it of items) {
+          const row = el("div", "move");
+          row.appendChild(el("div", "move-text", it.text));
+          row.appendChild(el("div", "move-time muted", new Date(it.ts).toLocaleString()));
+          list.appendChild(row);
+        }
+        card.appendChild(list);
+      }
+      body.appendChild(card);
+    }
   }
 
   function renderSchedule(data, body) {
@@ -273,6 +442,8 @@
     teams: renderTeams,
     schedule: renderSchedule,
     pickups: renderPickups,
+    proof: renderProof,
+    transactions: renderMoves,
   };
 
   // Called by each page. The home page only needs the header numbers and the ticker.

@@ -151,3 +151,40 @@ footer small { color: var(--muted); display: block; margin-top: 1.2rem; }
   .game { grid-template-columns: 2.8rem 1fr; }
   .game .score, .game .pill { grid-column: 2; justify-self: start; }
 }
+
+/* search and filters */
+.controls { display: grid; gap: 0.7rem; margin-bottom: 1.4rem; }
+.search {
+  width: 100%; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text); font: inherit; outline: none;
+}
+.search:focus { border-color: rgba(255, 255, 255, 0.3); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.chip {
+  font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--muted); background: var(--card);
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.8rem; cursor: pointer;
+}
+.chip[aria-pressed="true"] { color: #000; background: var(--text); border-color: transparent; }
+.count { font-size: 0.85rem; }
+
+/* names that link to a Discord profile */
+a.person, .person {
+  color: #5aa9ff; text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
+}
+a.person:hover { color: #8cc4ff; }
+.person-plain { font-weight: 600; }
+.people { display: grid; gap: 0.35rem; }
+.coach { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; }
+.players .player .person { font-size: 0.85rem; }
+
+/* box scores */
+.proof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.proof-card { margin-bottom: 0; }
+.proof-title { font-weight: 700; margin-bottom: 0.7rem; font-size: 0.95rem; }
+.proof-img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+
+/* transactions and demands */
+.moves { display: grid; gap: 0.5rem; }
+.move { padding: 0.65rem 0.8rem; border-radius: 10px; background: var(--card-2); }
+.move-text { font-size: 0.92rem; }
+.move-time { font-size: 0.75rem; margin-top: 0.2rem; }
