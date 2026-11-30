@@ -149,7 +149,13 @@
     .pill.forfeit { background: rgba(255, 194, 71, 0.12); color: var(--gold); }
     .pill.scheduled { background: rgba(255, 106, 61, 0.12); color: var(--hot); }
 
-    .franchise h3 { margin: 0 0 0.6rem; font-size: 1.2rem; }
+    .franchise h3 { margin: 0 0 0.6rem; font-size: 1.2rem; display: flex; align-items: center; gap: 0.6rem; }
+    .team-icon {
+      width: 30px; height: 30px; border-radius: 8px; object-fit: cover; flex: none;
+      background: rgba(255, 255, 255, 0.05); transition: transform 0.3s ease;
+    }
+    .franchise:hover .team-icon, tr:hover .team-icon { transform: rotate(-6deg) scale(1.08); }
+    .team-cell { display: flex; align-items: center; gap: 0.6rem; }
     .tag { display: inline-block; font-size: 0.7rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.55rem; margin-left: 0.4rem; vertical-align: middle; }
     .players { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .player {
@@ -281,6 +287,18 @@
       container.replaceChildren(el("div", "status" + (isError ? " error" : ""), message));
     }
 
+    // Only https image addresses from the API are used; anything else shows no picture.
+    function iconNode(url, className) {
+      if (typeof url !== "string" || !url.startsWith("https://")) return null;
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.className = className || "team-icon";
+      return img;
+    }
+
     function renderStandings(data) {
       const wrap = $("standings-body");
       wrap.replaceChildren();
@@ -305,7 +323,13 @@
           const tr = el("tr");
           tr.style.animationDelay = (i * 60) + "ms";
           tr.appendChild(el("td", "rank", r.rank));
-          tr.appendChild(el("td", "", r.name));
+          const nameCell = el("td");
+          const teamWrap = el("div", "team-cell");
+          const img = iconNode(r.icon);
+          if (img) teamWrap.appendChild(img);
+          teamWrap.appendChild(el("span", "", r.name));
+          nameCell.appendChild(teamWrap);
+          tr.appendChild(nameCell);
           tr.appendChild(el("td", "num", r.w));
           tr.appendChild(el("td", "num", r.l));
           tr.appendChild(el("td", "num", r.pct.toFixed(3).replace(/^0/, "")));
@@ -353,7 +377,10 @@
       }
       for (const f of data.franchises) {
         const card = el("div", "card franchise");
-        const title = el("h3", "", f.name);
+        const title = el("h3");
+        const logo = iconNode(f.icon);
+        if (logo) title.appendChild(logo);
+        title.appendChild(el("span", "", f.name));
         title.appendChild(el("span", "tag", f.region));
         card.appendChild(title);
         if (!f.players.length) {
