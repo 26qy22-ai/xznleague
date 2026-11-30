@@ -341,24 +341,52 @@
     }
   }
 
+  function scheduleRow(g) {
+    const row = el("div", "game");
+    row.appendChild(el("div", "wk", "Wk " + (g.week ?? "-")));
+    row.appendChild(el("div", "teams", g.home + " vs " + g.away));
+    if (g.status === "scheduled") {
+      row.appendChild(el("div", "score when", g.time || "TBD"));
+      row.appendChild(el("div", "pill scheduled", "Upcoming"));
+    } else {
+      row.appendChild(el("div", "score", g.status === "forfeit" ? "Forfeit" : g.hp + " - " + g.ap));
+      row.appendChild(el("div", "pill " + g.status, g.status === "forfeit" ? "Forfeit" : "Final"));
+    }
+    return row;
+  }
+
   function renderSchedule(data, body) {
     body.replaceChildren();
     if (!data.games.length) {
-      showStatus(body, "No games yet.");
+      showStatus(body, "No games scheduled yet.");
       return;
     }
-    const list = el("div", "game-list");
-    const sorted = [...data.games].sort((a, b) => (a.week || 0) - (b.week || 0));
-    for (const g of sorted) {
-      const row = el("div", "game");
-      row.appendChild(el("div", "wk", "Wk " + (g.week ?? "-")));
-      row.appendChild(el("div", "teams", g.home + " vs " + g.away));
-      row.appendChild(el("div", "score", g.status === "scheduled" ? "-" : g.hp + " - " + g.ap));
-      const label = g.status === "scheduled" ? "Scheduled" : g.status === "forfeit" ? "Forfeit" : "Final";
-      row.appendChild(el("div", "pill " + g.status, label));
-      list.appendChild(row);
+
+    // This week: the games still to play in the current week, in the order they were scheduled.
+    const thisWeek = data.games.filter((g) => g.status === "scheduled" && g.week === data.week)
+      .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const current = el("div", "card");
+    current.appendChild(el("div", "panel-title", "This week · Week " + data.week));
+    if (!thisWeek.length) {
+      current.appendChild(el("p", "muted", "No games scheduled for this week yet."));
+    } else {
+      const list = el("div", "game-list");
+      for (const g of thisWeek) list.appendChild(scheduleRow(g));
+      current.appendChild(list);
     }
-    body.appendChild(list);
+    body.appendChild(current);
+
+    // Every week, grouped, with results where they are in.
+    const weeks = [...new Set(data.games.map((g) => g.week ?? 0))].sort((a, b) => a - b);
+    for (const w of weeks) {
+      const games = data.games.filter((g) => (g.week ?? 0) === w);
+      const block = el("div", "week-block");
+      block.appendChild(el("div", "panel-title", w ? "Week " + w : "No week"));
+      const list = el("div", "game-list");
+      for (const g of games) list.appendChild(scheduleRow(g));
+      block.appendChild(list);
+      body.appendChild(block);
+    }
   }
 
   function renderPickups(data, body) {

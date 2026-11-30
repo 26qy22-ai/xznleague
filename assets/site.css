@@ -193,3 +193,7 @@ a.person:hover { color: #8cc4ff; }
 .move-text { font-size: 0.92rem; }
 .move-time { font-size: 0.75rem; margin-top: 0.2rem; }
 .move-img { width: 100%; max-width: 520px; border-radius: 10px; border: 1px solid var(--line); margin-top: 0.5rem; display: block; }
+
+/* schedule */
+.week-block { margin-top: 1.6rem; }
+.score.when { font-size: 0.95rem; font-weight: 700; }
