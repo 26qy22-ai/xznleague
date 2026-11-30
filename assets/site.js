@@ -324,7 +324,14 @@
         const list = el("div", "moves");
         for (const it of items) {
           const row = el("div", "move");
-          row.appendChild(el("div", "move-text", it.text));
+          if (it.text) row.appendChild(el("div", "move-text", it.text));
+          if (it.image) {
+            const img = el("img", "move-img");
+            img.src = it.image;
+            img.alt = it.text || "Transaction";
+            img.loading = "lazy";
+            row.appendChild(img);
+          }
           row.appendChild(el("div", "move-time muted", new Date(it.ts).toLocaleString()));
           list.appendChild(row);
         }
