@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standings · XZN League</title>
+  <meta name="description" content="XZN League standings.">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">XZN LEAGUE</a>
+    <nav>
+      <a href="/standings/" class="active">Standings</a>
+      <a href="/teams/">Teams</a>
+      <a href="/schedule/">Schedule</a>
+      <a href="/pickups/">Pickups</a>
+      <a href="/proof/">Proof</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="label">Standings</div>
+    <h2>Where every team stands</h2>
+    <div id="page-body"><div class="status">Loading...</div></div>
+  </main>
+
+  <footer>
+    <a class="btn discord" href="https://discord.gg/xzns" target="_blank" rel="noopener">
+      <img class="discord-logo" src="/assets/discord-white.png" alt="" width="26" height="20">
+      discord.gg/xzns
+    </a>
+    <small>XZN League · <span id="updated"></span></small>
+  </footer>
+
+  <script src="/assets/site.js"></script>
+  <script>init("standings");</script>
+</body>
+</html>
