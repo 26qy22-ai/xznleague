@@ -320,7 +320,26 @@
     body.appendChild(grid);
   }
 
-  // A franchise chip: its role icon, then its name in the role's colours (a gradient flows when the role has one).
+  // Shades of one colour (as hsl text): the colour, a lighter one, a hue-shifted one and a deeper one.
+  function toneSet(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    const l = (max + min) / 2;
+    let h = 0, sat = 0;
+    if (d) {
+      sat = d / (1 - Math.abs(2 * l - 1));
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h = (h * 60 + 360) % 360;
+    }
+    const hsl = (hh, ll) => "hsl(" + Math.round(hh) + " " + Math.round(Math.min(1, sat) * 100) + "% " +
+      Math.round(Math.max(0.1, Math.min(0.92, ll)) * 100) + "%)";
+    return [hex, hsl(h, l + 0.16), hsl((h + 30) % 360, l), hsl(h, l - 0.14)];
+  }
+
+  // A franchise chip: its role icon, then its name in the role's colours, flowing slowly like the Discord role.
   function franchiseNode(f) {
     const wrap = el("span", "fr");
     if (f.icon) {
@@ -332,13 +351,15 @@
     }
     const name = el("span", "fr-name", f.name);
     const cols = f.colours || [];
-    if (cols.length > 1) {
-      // Mirror the colours so the repeating gradient has no hard edge, then let it flow.
-      const stops = cols.concat(cols.slice().reverse());
-      name.style.backgroundImage = "linear-gradient(90deg, " + stops.join(", ") + ")";
-      name.classList.add("fr-grad");
-    } else if (cols.length === 1) {
-      name.style.color = cols[0];
+    if (cols.length) {
+      const p = cols.length > 1
+        ? [cols[0], cols[1], toneSet(cols[0])[2], toneSet(cols[1])[3]]
+        : toneSet(cols[0]);
+      name.classList.add("fr-flow");
+      name.style.setProperty("--fr-a", p[0]);
+      name.style.setProperty("--fr-b", p[1]);
+      name.style.setProperty("--fr-c", p[2]);
+      name.style.setProperty("--fr-d", p[3]);
     }
     wrap.appendChild(name);
     return wrap;
