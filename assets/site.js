@@ -186,7 +186,7 @@
       if (state.region && f.region !== state.region) return false;
       if (state.top && !(ranks[f.name] <= Number(state.top))) return false;
       if (state.search) {
-        const hay = [f.name, f.owner && f.owner.name, ...f.coaches.map((c) => c.name), ...f.players.map((p) => p.name)]
+        const hay = [f.name, ...(f.owners || []).map((o) => o.name), ...f.coaches.map((c) => c.name), ...f.players.map((p) => p.name)]
           .filter(Boolean).join(" ").toLowerCase();
         if (!hay.includes(state.search)) return false;
       }
@@ -243,12 +243,16 @@
       card.appendChild(list);
     }
 
-    card.appendChild(el("div", "sub-label", "Owner"));
-    if (!f.owner) {
+    const owners = f.owners || (f.owner ? [f.owner] : []);
+    card.appendChild(el("div", "sub-label", owners.length > 1 ? "Owners" : "Owner"));
+    if (!owners.length) {
       card.appendChild(el("p", "muted", "No owner listed."));
     } else {
       const line = el("div", "people");
-      line.appendChild(personNode(f.owner));
+      owners.forEach((o, i) => {
+        if (i) line.appendChild(document.createTextNode(", "));
+        line.appendChild(personNode(o));
+      });
       card.appendChild(line);
     }
 
