@@ -65,7 +65,7 @@
     .btn.primary { background: var(--text); color: #000; border-color: transparent; }
     .btn.discord { background: #5865f2; border-color: transparent; color: #fff; }
     .btn.discord:hover { background: #4752c4; }
-    .btn svg { width: 22px; height: 22px; flex: none; display: block; }
+    .discord-logo { width: 26px; height: auto; flex: none; display: block; }
     .btns { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.9s 0.5s both; }
 
     /* ---------- ticker ---------- */
@@ -203,9 +203,7 @@
       <div class="btns">
         <a class="btn primary" href="#standings">View standings</a>
         <a class="btn discord" href="https://discord.gg/xzns" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-            <path d="M20.3 4.4A18 18 0 0 0 15.9 3l-.2.4a16.6 16.6 0 0 0-7.4 0L8.1 3a18 18 0 0 0-4.4 1.4C.9 8.6.2 12.7.5 16.8a18 18 0 0 0 5.4 2.7l1.1-1.8c-.9-.3-1.8-.8-2.6-1.4l.3-.2a12.8 12.8 0 0 0 11.1 0l.3.2c-.8.6-1.7 1.1-2.6 1.4l1.1 1.8a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.9-3.5-12.4ZM8.5 14.4c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Zm7 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Z"/>
-          </svg>
+          <img class="discord-logo" src="assets/discord-white.png" alt="" width="26" height="20">
           Join the Discord
         </a>
       </div>
@@ -250,9 +248,7 @@
 
   <footer>
     <a class="btn discord" href="https://discord.gg/xzns" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-        <path d="M20.3 4.4A18 18 0 0 0 15.9 3l-.2.4a16.6 16.6 0 0 0-7.4 0L8.1 3a18 18 0 0 0-4.4 1.4C.9 8.6.2 12.7.5 16.8a18 18 0 0 0 5.4 2.7l1.1-1.8c-.9-.3-1.8-.8-2.6-1.4l.3-.2a12.8 12.8 0 0 0 11.1 0l.3.2c-.8.6-1.7 1.1-2.6 1.4l1.1 1.8a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.9-3.5-12.4ZM8.5 14.4c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Zm7 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Z"/>
-      </svg>
+      <img class="discord-logo" src="assets/discord-white.png" alt="" width="26" height="20">
       discord.gg/xzns
     </a>
     <small>XZN League · <span id="updated"></span></small>
