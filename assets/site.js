@@ -336,15 +336,8 @@
         const list = el("div", "moves");
         for (const it of items) {
           const row = el("div", "move");
-          // Transaction cards are pictures, so show the picture alone; text-only posts show their text.
-          if (!it.image && it.text) row.appendChild(el("div", "move-text", it.text));
-          if (it.image) {
-            const img = el("img", "move-img");
-            img.src = it.image;
-            img.alt = it.text || "Transaction";
-            img.loading = "lazy";
-            row.appendChild(img);
-          }
+          // Every transaction and demand is an embed now, so the site shows its text.
+          if (it.text) row.appendChild(el("div", "move-text", it.text));
           row.appendChild(el("div", "move-time muted", new Date(it.ts).toLocaleString()));
           list.appendChild(row);
         }
