@@ -320,6 +320,85 @@
     body.appendChild(grid);
   }
 
+  // A franchise chip: its role icon, then its name in the role's colours (a gradient flows when the role has one).
+  function franchiseNode(f) {
+    const wrap = el("span", "fr");
+    if (f.icon) {
+      const img = el("img", "fr-icon");
+      img.src = f.icon;
+      img.alt = "";
+      img.loading = "lazy";
+      wrap.appendChild(img);
+    }
+    const name = el("span", "fr-name", f.name);
+    const cols = f.colours || [];
+    if (cols.length > 1) {
+      // Mirror the colours so the repeating gradient has no hard edge, then let it flow.
+      const stops = cols.concat(cols.slice().reverse());
+      name.style.backgroundImage = "linear-gradient(90deg, " + stops.join(", ") + ")";
+      name.classList.add("fr-grad");
+    } else if (cols.length === 1) {
+      name.style.color = cols[0];
+    }
+    wrap.appendChild(name);
+    return wrap;
+  }
+
+  // Transaction text as written, with the franchise name (or its @mention) turned into a franchise chip.
+  function richText(text, f) {
+    const frag = document.createDocumentFragment();
+    if (!f || !f.name) {
+      frag.append(text);
+      return frag;
+    }
+    const pattern = new RegExp("(@?" + f.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "g");
+    for (const part of text.split(pattern)) {
+      if (!part) continue;
+      if (part.replace(/^@/, "") === f.name) frag.appendChild(franchiseNode(f));
+      else frag.append(part);
+    }
+    return frag;
+  }
+
+  const MOVE_KIND = { signed: "Signed", transaction: "Transaction", demand: "Demand" };
+
+  function moveCard(it) {
+    const row = el("article", "move move-" + (it.kind || "post"));
+
+    const head = el("div", "move-head");
+    head.appendChild(el("span", "move-kind", MOVE_KIND[it.kind] || "Post"));
+    if (it.season) head.appendChild(el("span", "move-week", "Season " + it.season + " · Week " + (it.week ?? "-")));
+    row.appendChild(head);
+
+    const line = el("div", "move-line");
+    const verb = it.kind === "signed" ? " signed to " : it.kind === "demand" ? " demanded a release from " : null;
+    if (verb && it.player && it.franchise) {
+      line.append(personNode(it.player), el("span", "move-verb", verb), franchiseNode(it.franchise));
+    } else {
+      line.appendChild(richText(it.text || "", it.franchise));
+    }
+    row.appendChild(line);
+
+    const facts = [["Coach", it.coach], ["Owner", it.owner], ["Roster", it.roster], ["Reason", it.reason]]
+      .filter(([, value]) => value);
+    if (facts.length) {
+      const dl = el("dl", "move-facts");
+      for (const [label, value] of facts) {
+        const fact = el("div", "move-fact");
+        fact.appendChild(el("dt", "", label));
+        const dd = el("dd", "");
+        if (typeof value === "string") dd.textContent = value;
+        else dd.appendChild(personNode(value));
+        fact.appendChild(dd);
+        dl.appendChild(fact);
+      }
+      row.appendChild(dl);
+    }
+
+    row.appendChild(el("div", "move-time muted", new Date(it.ts).toLocaleString()));
+    return row;
+  }
+
   function renderMoves(data, body) {
     body.replaceChildren();
     const moves = data.moves || { transactions: [], demands: [] };
@@ -334,13 +413,7 @@
         card.appendChild(el("p", "muted", empty));
       } else {
         const list = el("div", "moves");
-        for (const it of items) {
-          const row = el("div", "move");
-          // Every transaction and demand is an embed now, so the site shows its text.
-          if (it.text) row.appendChild(el("div", "move-text", it.text));
-          row.appendChild(el("div", "move-time muted", new Date(it.ts).toLocaleString()));
-          list.appendChild(row);
-        }
+        for (const it of items) list.appendChild(moveCard(it));
         card.appendChild(list);
       }
       body.appendChild(card);

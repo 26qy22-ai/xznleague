@@ -200,9 +200,24 @@ a.person:hover { color: #8cc4ff; }
 
 /* transactions and demands */
 .moves { display: grid; gap: 0.5rem; }
-.move { padding: 0.65rem 0.8rem; border-radius: 10px; background: var(--card-2); }
-.move-text { font-size: 0.92rem; }
-.move-time { font-size: 0.75rem; margin-top: 0.2rem; }
+.move { padding: 0.95rem 1rem; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); border-left: 3px solid var(--muted); }
+.move-signed { border-left-color: var(--win); }
+.move-demand { border-left-color: var(--loss); }
+.move-head { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; align-items: baseline; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.move-kind { font-weight: 800; color: var(--text); }
+.move-week { color: var(--muted); }
+.move-line { margin-top: 0.5rem; font-size: 0.98rem; line-height: 1.7; }
+.move-verb { color: var(--muted); }
+.fr { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0.1rem; padding: 0.1rem 0.6rem 0.1rem 0.3rem; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); vertical-align: middle; font-weight: 700; }
+.fr-icon { width: 1.3rem; height: 1.3rem; border-radius: 50%; object-fit: cover; }
+.fr-name { color: var(--text); }
+.fr-grad { background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: fr-flow 6s linear infinite; }
+@keyframes fr-flow { from { background-position: 0 0; } to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .fr-grad { animation: none; } }
+.move-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.6rem; margin: 0.75rem 0 0; }
+.move-fact dt { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.move-fact dd { margin: 0.1rem 0 0; font-size: 0.9rem; }
+.move-time { font-size: 0.75rem; margin-top: 0.6rem; }
 .move-img { width: 100%; max-width: 520px; border-radius: 10px; border: 1px solid var(--line); margin-top: 0.5rem; display: block; }
 
 /* schedule */
