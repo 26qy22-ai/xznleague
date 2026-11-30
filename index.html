@@ -4,27 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>XZN League</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #0f1115;
-      color: #e8e8e8;
-      text-align: center;
-    }
-    main { padding: 2rem; }
-    h1 { font-size: 2.5rem; margin: 0 0 0.5rem; }
-    p { color: #9aa0a6; margin: 0; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header>
+    <a class="brand" href="index.html">XZN League</a>
+    <nav>
+      <a class="active" href="index.html">Home</a>
+      <a href="standings.html">Standings</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="roster.html">Rosters</a>
+    </nav>
+  </header>
+
   <main>
     <h1>XZN League</h1>
-    <p>The site is coming soon.</p>
+    <p>Standings, schedules and rosters for every franchise in the league.</p>
+
+    <h2>Latest</h2>
+    <div class="card">
+      <p class="tbd">Season and week updates will appear here.</p>
+    </div>
+
+    <h2>Explore</h2>
+    <div class="card"><a href="standings.html" style="color: var(--accent); font-weight: 700;">Standings</a><p>Where every franchise stands this season.</p></div>
+    <div class="card"><a href="schedule.html" style="color: var(--accent); font-weight: 700;">Schedule</a><p>Upcoming and completed games.</p></div>
+    <div class="card"><a href="roster.html" style="color: var(--accent); font-weight: 700;">Rosters</a><p>Starters, bench and coaches for each team.</p></div>
   </main>
+
+  <footer>XZN League</footer>
 </body>
 </html>
