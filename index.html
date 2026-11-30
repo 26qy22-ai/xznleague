@@ -4,17 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>XZN League</title>
-  <meta name="description" content="XZN League standings, schedule and franchises.">
+  <meta name="description" content="XZN League standings, records, schedule and franchises.">
   <style>
     :root {
-      --bg: #0c0b0a;
-      --panel: rgba(255, 255, 255, 0.035);
-      --line: rgba(255, 255, 255, 0.09);
-      --text: #f4efe8;
-      --muted: #8f877d;
-      --hot: #ff6a3d;
-      --gold: #ffc247;
-      --discord: #5865f2;
+      --bg: #070708;
+      --card: #111113;
+      --card-2: #17171a;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f2f2f4;
+      --muted: #8a8a93;
+      --accent: #ffffff;
+      --win: #9fe3b0;
+      --loss: #f29a9a;
     }
 
     * { box-sizing: border-box; }
@@ -24,172 +25,155 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-
-    /* ---------- ambient background ---------- */
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.35;
-      pointer-events: none;
-      z-index: 0;
-      animation: float 14s ease-in-out infinite;
-    }
-    .orb.a { width: 420px; height: 420px; background: var(--hot); top: -120px; left: -80px; }
-    .orb.b { width: 360px; height: 360px; background: var(--gold); bottom: 10%; right: -100px; animation-delay: -6s; }
-    @keyframes float { 50% { transform: translate3d(40px, -30px, 0) scale(1.08); } }
-
-    .grain {
-      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.05;
-      background-image: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px);
-    }
-
-    main, header, footer { position: relative; z-index: 2; }
 
     /* ---------- header ---------- */
     header {
-      position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
-      padding: 1rem 2rem; backdrop-filter: blur(12px);
-      background: rgba(12, 11, 10, 0.6); border-bottom: 1px solid var(--line);
-      animation: slideDown 0.8s cubic-bezier(.2,.8,.2,1) both;
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.5rem; background: rgba(7, 7, 8, 0.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
     }
-    @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } }
-    .brand { font-weight: 900; letter-spacing: 0.04em; color: var(--text); text-decoration: none; font-size: 1.15rem; }
-    .brand span { color: var(--hot); }
-    nav a {
-      color: var(--muted); text-decoration: none; margin-left: 1.4rem; font-weight: 600; position: relative;
-    }
-    nav a::after {
-      content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 0;
-      background: var(--hot); transition: width 0.35s ease;
-    }
+    .brand { font-weight: 800; letter-spacing: 0.08em; color: var(--text); text-decoration: none; font-size: 1rem; white-space: nowrap; }
+    nav { display: flex; gap: 1.4rem; }
+    nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.92rem; transition: color 0.2s ease; }
     nav a:hover { color: var(--text); }
-    nav a:hover::after { width: 100%; }
 
     /* ---------- hero ---------- */
-    .hero {
-      min-height: 86vh; display: grid; place-items: center; text-align: center; padding: 4rem 1.5rem;
-    }
+    .hero { min-height: 80vh; display: grid; place-items: center; text-align: center; padding: 4rem 1.5rem 3rem; }
     .eyebrow {
-      display: inline-block; font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase;
-      color: var(--gold); border: 1px solid rgba(255, 194, 71, 0.35); padding: 0.4rem 0.9rem; border-radius: 999px;
-      animation: fadeUp 0.9s 0.2s both;
+      display: inline-block; font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--muted); border: 1px solid var(--line); padding: 0.4rem 0.9rem; border-radius: 999px;
+      animation: fadeUp 0.8s 0.1s both;
     }
     h1.title {
-      font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 900; line-height: 0.95; margin: 1.2rem 0 0.6rem;
-      background: linear-gradient(100deg, var(--text) 0%, var(--hot) 45%, var(--gold) 80%, var(--text) 100%);
-      background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-      animation: paint 1.2s 0.3s cubic-bezier(.2,.8,.2,1) both, shimmer 6s linear infinite;
+      font-size: clamp(2.8rem, 8vw, 5.5rem); font-weight: 900; line-height: 1; margin: 1.2rem 0 0.8rem; letter-spacing: -0.02em;
+      animation: fadeUp 0.9s 0.2s both;
     }
-    @keyframes paint { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-    @keyframes shimmer { to { background-position: -220% 0; } }
-    .sub { color: var(--muted); font-size: 1.1rem; max-width: 36rem; margin: 0 auto 2rem; animation: fadeUp 0.9s 0.6s both; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } }
+    .sub { color: var(--muted); font-size: 1.05rem; max-width: 34rem; margin: 0 auto 2rem; animation: fadeUp 0.9s 0.35s both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } }
 
-    .btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.9s 0.8s both; }
     .btn {
-      display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.4rem; border-radius: 12px;
-      font-weight: 700; text-decoration: none; color: var(--text); border: 1px solid var(--line);
-      background: var(--panel); transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+      padding: 0.85rem 1.4rem; border-radius: 12px; font-weight: 700; text-decoration: none; font-size: 0.95rem;
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    .btn:hover { transform: translateY(-3px); border-color: var(--hot); box-shadow: 0 10px 30px -10px rgba(255, 106, 61, 0.6); }
-    .btn.primary { background: var(--hot); border-color: transparent; color: #140d0a; }
-    .btn.discord { background: var(--discord); border-color: transparent; color: #fff; }
-    .btn.discord:hover { box-shadow: 0 10px 34px -8px rgba(88, 101, 242, 0.75); }
-    .btn svg { width: 22px; height: 22px; flex: none; }
+    .btn:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.25); }
+    .btn.primary { background: var(--text); color: #000; border-color: transparent; }
+    .btn.discord { background: #5865f2; border-color: transparent; color: #fff; }
+    .btn.discord:hover { background: #4752c4; }
+    .btn svg { width: 22px; height: 22px; flex: none; display: block; }
+    .btns { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.9s 0.5s both; }
 
     /* ---------- ticker ---------- */
-    .ticker {
-      overflow: hidden; border-block: 1px solid var(--line); background: rgba(255, 255, 255, 0.02);
-      white-space: nowrap; padding: 0.9rem 0;
-    }
-    .ticker-track { display: inline-flex; gap: 3rem; animation: scroll 38s linear infinite; padding-left: 3rem; }
-    .ticker-track span { color: var(--muted); font-weight: 600; }
+    .ticker { overflow: hidden; border-block: 1px solid var(--line); background: var(--card); padding: 0.85rem 0; white-space: nowrap; }
+    .ticker-track { display: inline-flex; gap: 2.5rem; padding-left: 2.5rem; animation: scroll 40s linear infinite; }
+    .ticker-track span { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
     .ticker-track b { color: var(--text); }
     @keyframes scroll { to { transform: translateX(-50%); } }
 
     /* ---------- sections ---------- */
-    section { max-width: 1080px; margin: 0 auto; padding: 5rem 1.5rem 2rem; }
-    .label { color: var(--hot); font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase; font-weight: 700; }
-    h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0.4rem 0 1.5rem; }
+    section { max-width: 1080px; margin: 0 auto; padding: 4.5rem 1.25rem 1rem; }
+    .label { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0.4rem 0 1.5rem; font-weight: 800; letter-spacing: -0.01em; }
 
-    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.8,.2,1); }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.8,.2,1); }
     .reveal.in { opacity: 1; transform: none; }
 
     .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 1.4rem;
-      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem;
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
-    .card:hover { transform: translateY(-4px); border-color: rgba(255, 106, 61, 0.45); box-shadow: 0 18px 40px -22px rgba(255, 106, 61, 0.5); }
+    .card:hover { border-color: rgba(255, 255, 255, 0.16); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
 
-    table { width: 100%; border-collapse: collapse; }
+    /* standings */
+    .panel-title { font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 0.8rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 480px; }
     th, td { text-align: left; padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--line); }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
-    tbody tr { opacity: 0; transform: translateX(-12px); animation: rowIn 0.6s ease forwards; }
-    @keyframes rowIn { to { opacity: 1; transform: none; } }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+    tbody tr { opacity: 0; animation: rowIn 0.5s ease forwards; }
+    @keyframes rowIn { to { opacity: 1; } }
     tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
-    .rank { color: var(--gold); font-weight: 800; width: 2.5rem; }
+    .rank { color: var(--muted); font-weight: 700; width: 2.6rem; }
     .num { font-variant-numeric: tabular-nums; }
-    .pos { color: #7ddc8f; } .neg { color: #ff7a7a; }
+    .pos { color: var(--win); } .neg { color: var(--loss); }
 
-    .games { display: grid; gap: 0.6rem; }
-    .game {
-      display: grid; grid-template-columns: 4rem 1fr auto 6rem; align-items: center; gap: 1rem;
-      padding: 0.9rem 1.1rem; border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
-      opacity: 0; transform: translateY(14px); animation: fadeUp 0.6s ease forwards;
-    }
-    .game .wk { color: var(--muted); font-weight: 700; }
-    .score { font-weight: 800; font-variant-numeric: tabular-nums; }
-    .pill { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; padding: 0.3rem 0.6rem; border-radius: 999px; text-align: center; }
-    .pill.final { background: rgba(125, 220, 143, 0.12); color: #7ddc8f; }
-    .pill.forfeit { background: rgba(255, 194, 71, 0.12); color: var(--gold); }
-    .pill.scheduled { background: rgba(255, 106, 61, 0.12); color: var(--hot); }
-
-    .franchise h3 { margin: 0 0 0.6rem; font-size: 1.2rem; display: flex; align-items: center; gap: 0.6rem; }
+    .team-cell { display: flex; align-items: center; gap: 0.65rem; font-weight: 600; }
     .team-icon {
-      width: 30px; height: 30px; border-radius: 8px; object-fit: cover; flex: none;
-      background: rgba(255, 255, 255, 0.05); transition: transform 0.3s ease;
+      width: 28px; height: 28px; border-radius: 8px; object-fit: cover; flex: none;
+      background: var(--card-2); display: block;
     }
-    .franchise:hover .team-icon, tr:hover .team-icon { transform: rotate(-6deg) scale(1.08); }
-    .team-cell { display: flex; align-items: center; gap: 0.6rem; }
-    .tag { display: inline-block; font-size: 0.7rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.55rem; margin-left: 0.4rem; vertical-align: middle; }
-    .players { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .team-fallback {
+      width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center;
+      background: var(--card-2); color: var(--muted); font-weight: 800; font-size: 0.8rem;
+    }
+
+    /* games */
+    .game-list { display: grid; gap: 0.55rem; }
+    .game {
+      display: grid; grid-template-columns: 3.4rem 1fr auto 6.4rem; align-items: center; gap: 0.9rem;
+      padding: 0.8rem 1rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+      opacity: 0; animation: fadeUp 0.5s ease forwards;
+    }
+    .game .wk { color: var(--muted); font-weight: 700; font-size: 0.85rem; }
+    .game .teams { font-weight: 600; }
+    .game .teams .at { color: var(--muted); font-weight: 400; margin: 0 0.35rem; }
+    .score { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .pill {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; padding: 0.3rem 0.6rem;
+      border-radius: 999px; text-align: center; border: 1px solid var(--line); color: var(--muted);
+    }
+    .pill.final { color: var(--text); }
+    .pill.forfeit { color: var(--muted); border-style: dashed; }
+    .pill.scheduled { color: var(--muted); }
+
+    /* franchise cards */
+    .franchise-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.9rem; }
+    .franchise-head h3 { margin: 0; font-size: 1.1rem; font-weight: 800; flex: 1; }
+    .tag { font-size: 0.66rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.55rem; letter-spacing: 0.08em; }
+    .record { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .record .stat {
+      flex: 1; background: var(--card-2); border-radius: 10px; padding: 0.55rem 0.5rem; text-align: center;
+    }
+    .record .stat b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    .record .stat span { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    .sub-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin: 0.9rem 0 0.45rem; }
+    .team-games { display: grid; gap: 0.35rem; }
+    .team-game {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+      padding: 0.45rem 0.6rem; border-radius: 8px; background: var(--card-2); font-size: 0.88rem;
+    }
+    .team-game .vs { color: var(--muted); }
+    .players { display: flex; flex-wrap: wrap; gap: 0.4rem; }
     .player {
-      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 999px;
-      padding: 0.3rem 0.7rem; font-size: 0.9rem; transition: transform 0.2s ease, background 0.2s ease;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 999px;
+      padding: 0.25rem 0.65rem; font-size: 0.85rem;
     }
-    .player:hover { transform: scale(1.06); background: rgba(255, 106, 61, 0.15); }
     .muted { color: var(--muted); }
 
-    .status {
-      text-align: center; color: var(--muted); padding: 2rem; border: 1px dashed var(--line); border-radius: 16px;
-    }
-    .status.error { color: #ff9b8a; }
-    .shimmer-bar {
-      height: 6px; border-radius: 999px; margin: 1rem auto; width: 240px;
-      background: linear-gradient(90deg, var(--panel) 0%, var(--hot) 50%, var(--panel) 100%);
-      background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
-    }
+    .status { text-align: center; color: var(--muted); padding: 2.5rem 1rem; border: 1px dashed var(--line); border-radius: 16px; }
+    .status.error { color: var(--loss); }
 
-    /* ---------- footer ---------- */
-    footer {
-      margin-top: 5rem; padding: 3rem 1.5rem; text-align: center; border-top: 1px solid var(--line);
-      background: linear-gradient(180deg, transparent, rgba(255, 106, 61, 0.06));
-    }
-    footer .discord-cta { display: inline-block; margin-bottom: 1rem; }
+    /* proof */
+    .proof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem; }
+    .proof-grid img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+
+    /* footer */
+    footer { margin-top: 5rem; padding: 3rem 1.25rem; text-align: center; border-top: 1px solid var(--line); }
     footer small { color: var(--muted); display: block; margin-top: 1.2rem; }
-    .glow-ring { border-radius: 14px; animation: ring 2.4s ease-in-out infinite; }
-    @keyframes ring { 50% { box-shadow: 0 0 0 4px rgba(88, 101, 242, 0.25), 0 0 30px 4px rgba(88, 101, 242, 0.45); } }
 
     @media (max-width: 720px) {
-      header { padding: 0.9rem 1rem; }
-      nav a { margin-left: 0.9rem; font-size: 0.9rem; }
-      .game { grid-template-columns: 3.2rem 1fr; }
-      .game .pill, .game .score { grid-column: 2; justify-self: start; }
+      header { padding: 0.8rem 1rem; }
+      nav { gap: 0.9rem; }
+      nav a { font-size: 0.85rem; }
+      .game { grid-template-columns: 2.8rem 1fr; }
+      .game .score, .game .pill { grid-column: 2; justify-self: start; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -199,16 +183,13 @@
   </style>
 </head>
 <body>
-  <div class="orb a" aria-hidden="true"></div>
-  <div class="orb b" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-
   <header>
-    <a class="brand" href="#top">XZN<span>.</span>LEAGUE</a>
+    <a class="brand" href="#top">XZN LEAGUE</a>
     <nav>
       <a href="#standings">Standings</a>
+      <a href="#franchises">Teams</a>
       <a href="#schedule">Schedule</a>
-      <a href="#franchises">Franchises</a>
+      <a href="#proof">Proof</a>
     </nav>
   </header>
 
@@ -218,10 +199,10 @@
     <div>
       <span class="eyebrow">Season <span data-season>-</span> · Week <span data-week>-</span></span>
       <h1 class="title">XZN League</h1>
-      <p class="sub">Live standings, every scheduled game and every franchise's players, straight from the league's Discord.</p>
+      <p class="sub">Live standings, team records, every game and every franchise's players, straight from the league.</p>
       <div class="btns">
         <a class="btn primary" href="#standings">View standings</a>
-        <a class="btn discord glow-ring" href="https://discord.gg/xzns" target="_blank" rel="noopener">
+        <a class="btn discord" href="https://discord.gg/xzns" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
             <path d="M20.3 4.4A18 18 0 0 0 15.9 3l-.2.4a16.6 16.6 0 0 0-7.4 0L8.1 3a18 18 0 0 0-4.4 1.4C.9 8.6.2 12.7.5 16.8a18 18 0 0 0 5.4 2.7l1.1-1.8c-.9-.3-1.8-.8-2.6-1.4l.3-.2a12.8 12.8 0 0 0 11.1 0l.3.2c-.8.6-1.7 1.1-2.6 1.4l1.1 1.8a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.9-3.5-12.4ZM8.5 14.4c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Zm7 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Z"/>
           </svg>
@@ -232,46 +213,53 @@
   </div>
 
   <div class="ticker" aria-label="Latest games">
-    <div class="ticker-track" id="ticker"><span>Loading the latest games...</span></div>
+    <div class="ticker-track" id="ticker"><span>Loading games...</span></div>
   </div>
 
   <section id="standings">
     <div class="reveal">
       <div class="label">Standings</div>
-      <h2>Where every franchise stands</h2>
+      <h2>Where every team stands</h2>
     </div>
-    <div id="standings-body" class="reveal"><div class="status"><div class="shimmer-bar"></div>Loading standings...</div></div>
+    <div id="standings-body" class="reveal"><div class="status">Loading standings...</div></div>
+  </section>
+
+  <section id="franchises">
+    <div class="reveal">
+      <div class="label">Teams</div>
+      <h2>Records, games and players</h2>
+    </div>
+    <div id="franchise-body" class="grid reveal"><div class="status">Loading teams...</div></div>
   </section>
 
   <section id="schedule">
     <div class="reveal">
       <div class="label">Schedule</div>
-      <h2>Games and results</h2>
+      <h2>Every game</h2>
     </div>
-    <div id="schedule-body" class="games reveal"><div class="status"><div class="shimmer-bar"></div>Loading games...</div></div>
+    <div id="schedule-body" class="game-list reveal"><div class="status">Loading games...</div></div>
   </section>
 
-  <section id="franchises">
+  <section id="proof">
     <div class="reveal">
-      <div class="label">Franchises</div>
-      <h2>Players on every team</h2>
+      <div class="label">Proof</div>
+      <h2>Score cards and receipts</h2>
     </div>
-    <div id="franchise-body" class="grid-2 reveal"><div class="status"><div class="shimmer-bar"></div>Loading franchises...</div></div>
+    <div id="proof-body" class="reveal"><div class="status">Score cards will appear here.</div></div>
   </section>
 
   <footer>
-    <a class="btn discord glow-ring discord-cta" href="https://discord.gg/xzns" target="_blank" rel="noopener">
+    <a class="btn discord" href="https://discord.gg/xzns" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
         <path d="M20.3 4.4A18 18 0 0 0 15.9 3l-.2.4a16.6 16.6 0 0 0-7.4 0L8.1 3a18 18 0 0 0-4.4 1.4C.9 8.6.2 12.7.5 16.8a18 18 0 0 0 5.4 2.7l1.1-1.8c-.9-.3-1.8-.8-2.6-1.4l.3-.2a12.8 12.8 0 0 0 11.1 0l.3.2c-.8.6-1.7 1.1-2.6 1.4l1.1 1.8a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.9-3.5-12.4ZM8.5 14.4c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Zm7 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3Z"/>
       </svg>
       discord.gg/xzns
     </a>
-    <div class="muted">XZN League</div>
-    <small id="updated"></small>
+    <small>XZN League · <span id="updated"></span></small>
   </footer>
 
   <script>
-    // The bot's public address. Set this to the bot's Render URL (no trailing slash).
+    // The bot's public address (no trailing slash). Replace this once the bot is online.
     const API_BASE = "https://REPLACE-WITH-BOT-URL";
 
     const $ = (id) => document.getElementById(id);
@@ -287,16 +275,49 @@
       container.replaceChildren(el("div", "status" + (isError ? " error" : ""), message));
     }
 
-    // Only https image addresses from the API are used; anything else shows no picture.
-    function iconNode(url, className) {
-      if (typeof url !== "string" || !url.startsWith("https://")) return null;
-      const img = document.createElement("img");
-      img.src = url;
-      img.alt = "";
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-      img.className = className || "team-icon";
-      return img;
+    // Only https addresses from the API are used for pictures.
+    function iconNode(url, name) {
+      if (typeof url === "string" && url.startsWith("https://")) {
+        const img = el("img", "team-icon");
+        img.src = url;
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        return img;
+      }
+      const letters = (name || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
+      return el("div", "team-fallback", letters);
+    }
+
+    function teamGames(data, name) {
+      return data.games.filter((g) => g.home === name || g.away === name);
+    }
+
+    function recordOf(data, name) {
+      for (const region of ["NA", "EU"]) {
+        const row = (data.standings[region] || []).find((r) => r.name === name);
+        if (row) return row;
+      }
+      return { w: 0, l: 0, pct: 0, diff: 0, rank: null };
+    }
+
+    function gameLine(g, name) {
+      const isHome = g.home === name;
+      const opp = isHome ? g.away : g.home;
+      const left = g.status === "scheduled" ? "Wk " + (g.week ?? "-") : "Wk " + (g.week ?? "-");
+      let right;
+      if (g.status === "scheduled") {
+        right = el("span", "muted", "Upcoming");
+      } else {
+        const mine = isHome ? g.hp : g.ap;
+        const theirs = isHome ? g.ap : g.hp;
+        const won = mine > theirs;
+        right = el("span", won ? "pos" : "neg", (won ? "W " : "L ") + mine + "-" + theirs);
+      }
+      const row = el("div", "team-game");
+      row.appendChild(el("span", "", left + "  vs " + opp));
+      row.appendChild(right);
+      return row;
     }
 
     function renderStandings(data) {
@@ -305,84 +326,80 @@
       for (const region of ["NA", "EU"]) {
         const rows = data.standings[region] || [];
         const card = el("div", "card");
-        card.style.marginBottom = "1.2rem";
-        card.appendChild(el("h3", "", region + " standings"));
+        card.style.marginBottom = "1rem";
+        card.appendChild(el("div", "panel-title", region));
         if (!rows.length) {
-          card.appendChild(el("p", "muted", "No " + region + " franchises yet."));
+          card.appendChild(el("p", "muted", "No " + region + " teams yet."));
           wrap.appendChild(card);
           continue;
         }
+        const wrapTable = el("div", "table-wrap");
         const table = el("table");
         const head = el("thead");
         const hr = el("tr");
-        for (const h of ["#", "Franchise", "W", "L", "Pct", "Diff"]) hr.appendChild(el("th", "", h));
+        for (const h of ["#", "Team", "W", "L", "Pct", "Diff"]) hr.appendChild(el("th", "", h));
         head.appendChild(hr);
         table.appendChild(head);
         const body = el("tbody");
         rows.forEach((r, i) => {
           const tr = el("tr");
-          tr.style.animationDelay = (i * 60) + "ms";
+          tr.style.animationDelay = (i * 50) + "ms";
           tr.appendChild(el("td", "rank", r.rank));
           const nameCell = el("td");
           const teamWrap = el("div", "team-cell");
-          const img = iconNode(r.icon);
-          if (img) teamWrap.appendChild(img);
+          teamWrap.appendChild(iconNode(r.icon, r.name));
           teamWrap.appendChild(el("span", "", r.name));
           nameCell.appendChild(teamWrap);
           tr.appendChild(nameCell);
           tr.appendChild(el("td", "num", r.w));
           tr.appendChild(el("td", "num", r.l));
           tr.appendChild(el("td", "num", r.pct.toFixed(3).replace(/^0/, "")));
-          const diffCell = el("td", "num " + (r.diff > 0 ? "pos" : r.diff < 0 ? "neg" : ""), (r.diff > 0 ? "+" : "") + r.diff);
-          tr.appendChild(diffCell);
+          tr.appendChild(el("td", "num " + (r.diff > 0 ? "pos" : r.diff < 0 ? "neg" : ""), (r.diff > 0 ? "+" : "") + r.diff));
           body.appendChild(tr);
         });
         table.appendChild(body);
-        card.appendChild(table);
+        wrapTable.appendChild(table);
+        card.appendChild(wrapTable);
         wrap.appendChild(card);
       }
-    }
-
-    function renderGames(data) {
-      const wrap = $("schedule-body");
-      wrap.replaceChildren();
-      if (!data.games.length) {
-        showStatus(wrap, "No games yet.");
-        return;
-      }
-      const sorted = [...data.games].sort((a, b) => (a.week || 0) - (b.week || 0));
-      sorted.forEach((g, i) => {
-        const row = el("div", "game");
-        row.style.animationDelay = (i * 45) + "ms";
-        row.appendChild(el("div", "wk", "Wk " + (g.week ?? "-")));
-        const matchup = el("div", "", g.home + "  vs  " + g.away);
-        row.appendChild(matchup);
-        const label = g.status === "scheduled" ? "Scheduled" : g.status === "forfeit" ? "Forfeit" : "Final";
-        if (g.status === "scheduled") {
-          row.appendChild(el("div", "score muted", "-"));
-        } else {
-          row.appendChild(el("div", "score", g.hp + " - " + g.ap));
-        }
-        row.appendChild(el("div", "pill " + g.status, label));
-        wrap.appendChild(row);
-      });
     }
 
     function renderFranchises(data) {
       const wrap = $("franchise-body");
       wrap.replaceChildren();
       if (!data.franchises.length) {
-        showStatus(wrap, "No franchises yet.");
+        showStatus(wrap, "No teams yet.");
         return;
       }
       for (const f of data.franchises) {
-        const card = el("div", "card franchise");
-        const title = el("h3");
-        const logo = iconNode(f.icon);
-        if (logo) title.appendChild(logo);
-        title.appendChild(el("span", "", f.name));
-        title.appendChild(el("span", "tag", f.region));
-        card.appendChild(title);
+        const card = el("div", "card");
+        const head = el("div", "franchise-head");
+        head.appendChild(iconNode(f.icon, f.name));
+        head.appendChild(el("h3", "", f.name));
+        head.appendChild(el("span", "tag", f.region));
+        card.appendChild(head);
+
+        const rec = recordOf(data, f.name);
+        const stats = el("div", "record");
+        for (const [label, value] of [["Wins", rec.w], ["Losses", rec.l], ["Pct", rec.pct.toFixed(3).replace(/^0/, "")], ["Rank", rec.rank ? "#" + rec.rank : "-"]]) {
+          const s = el("div", "stat");
+          s.appendChild(el("b", "", value));
+          s.appendChild(el("span", "", label));
+          stats.appendChild(s);
+        }
+        card.appendChild(stats);
+
+        const games = teamGames(data, f.name);
+        card.appendChild(el("div", "sub-label", "Games"));
+        if (!games.length) {
+          card.appendChild(el("p", "muted", "No games yet."));
+        } else {
+          const list = el("div", "team-games");
+          for (const g of games.slice(0, 8)) list.appendChild(gameLine(g, f.name));
+          card.appendChild(list);
+        }
+
+        card.appendChild(el("div", "sub-label", "Players"));
         if (!f.players.length) {
           card.appendChild(el("p", "muted", "No players listed yet."));
         } else {
@@ -394,9 +411,29 @@
       }
     }
 
+    function renderSchedule(data) {
+      const wrap = $("schedule-body");
+      wrap.replaceChildren();
+      if (!data.games.length) {
+        showStatus(wrap, "No games yet.");
+        return;
+      }
+      const sorted = [...data.games].sort((a, b) => (a.week || 0) - (b.week || 0));
+      sorted.forEach((g, i) => {
+        const row = el("div", "game");
+        row.style.animationDelay = (i * 35) + "ms";
+        row.appendChild(el("div", "wk", "Wk " + (g.week ?? "-")));
+        row.appendChild(el("div", "teams", g.home + " vs " + g.away));
+        row.appendChild(el("div", "score", g.status === "scheduled" ? "-" : g.hp + " - " + g.ap));
+        const label = g.status === "scheduled" ? "Scheduled" : g.status === "forfeit" ? "Forfeit" : "Final";
+        row.appendChild(el("div", "pill " + g.status, label));
+        wrap.appendChild(row);
+      });
+    }
+
     function renderTicker(data) {
       const track = $("ticker");
-      const recent = data.games.filter((g) => g.status !== "scheduled").slice(-12);
+      const recent = data.games.filter((g) => g.status !== "scheduled").slice(-10);
       const upcoming = data.games.filter((g) => g.status === "scheduled").slice(0, 6);
       const items = [...recent, ...upcoming];
       track.replaceChildren();
@@ -404,13 +441,12 @@
         track.appendChild(el("span", "", "No games yet this season"));
         return;
       }
-      // Duplicate the list so the marquee loops seamlessly.
       for (let pass = 0; pass < 2; pass++) {
         for (const g of items) {
-          const s = g.status === "scheduled"
-            ? el("span", "", "Wk " + (g.week ?? "-") + ": " + g.home + " vs " + g.away)
-            : el("span", "", g.home + " " + (g.hp ?? "-") + " - " + (g.ap ?? "-") + " " + g.away);
-          track.appendChild(s);
+          const text = g.status === "scheduled"
+            ? "Wk " + (g.week ?? "-") + ": " + g.home + " vs " + g.away
+            : g.home + " " + (g.hp ?? "-") + " - " + (g.ap ?? "-") + " " + g.away;
+          track.appendChild(el("span", "", text));
         }
       }
     }
@@ -418,8 +454,7 @@
     function setMeta(data) {
       document.querySelectorAll("[data-season]").forEach((n) => (n.textContent = data.season));
       document.querySelectorAll("[data-week]").forEach((n) => (n.textContent = data.week));
-      const when = new Date(data.updated);
-      $("updated").textContent = "Updated " + when.toLocaleString();
+      $("updated").textContent = "Updated " + new Date(data.updated).toLocaleString();
     }
 
     function revealOnScroll() {
@@ -427,17 +462,15 @@
         for (const e of entries) {
           if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
         }
-      }, { threshold: 0.15 });
+      }, { threshold: 0.12 });
       document.querySelectorAll(".reveal").forEach((n) => io.observe(n));
     }
 
     async function load() {
       revealOnScroll();
+      const boxes = ["standings-body", "franchise-body", "schedule-body"].map($);
       if (API_BASE.includes("REPLACE")) {
-        const msg = "The league data isn't connected yet.";
-        showStatus($("standings-body"), msg, true);
-        showStatus($("schedule-body"), msg, true);
-        showStatus($("franchise-body"), msg, true);
+        for (const b of boxes) showStatus(b, "The league data isn't connected yet.", true);
         return;
       }
       try {
@@ -447,13 +480,10 @@
         setMeta(data);
         renderTicker(data);
         renderStandings(data);
-        renderGames(data);
         renderFranchises(data);
+        renderSchedule(data);
       } catch (err) {
-        const msg = "Couldn't load the league data right now. Try again in a minute.";
-        showStatus($("standings-body"), msg, true);
-        showStatus($("schedule-body"), msg, true);
-        showStatus($("franchise-body"), msg, true);
+        for (const b of boxes) showStatus(b, "Couldn't load the league data right now. Try again in a minute.", true);
       }
     }
 
