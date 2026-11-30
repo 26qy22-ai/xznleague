@@ -456,6 +456,20 @@
     }
   }
 
+  // A season reset is announced at the top of every page for a week.
+  function showResetNotice(data) {
+    const node = $("announce");
+    if (!node || !data.reset_at) return;
+    const when = new Date(data.reset_at);
+    if (Number.isNaN(when.getTime()) || Date.now() - when.getTime() > 7 * 24 * 60 * 60 * 1000) return;
+    node.replaceChildren(
+      el("b", "", "Season reset"),
+      document.createTextNode("The season was reset on " + when.toLocaleString() + ". Team records, the schedule and " +
+        "franchise owners are starting over, and the franchises are open for owners to claim.")
+    );
+    node.hidden = false;
+  }
+
   function setMeta(data) {
     document.querySelectorAll("[data-season]").forEach((n) => (n.textContent = data.season));
     document.querySelectorAll("[data-week]").forEach((n) => (n.textContent = data.week));
@@ -514,6 +528,7 @@
       return;
     }
     setMeta(data);
+    showResetNotice(data);
     renderTicker(data);
     if (body && RENDERERS[page]) RENDERERS[page](data, body);
   };
