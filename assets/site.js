@@ -492,7 +492,21 @@
   };
 
   // Called by each page. The home page only needs the header numbers and the ticker.
+  // Counts one view of the home page and shows the total.
+  async function countView() {
+    const node = document.querySelector("[data-views]");
+    if (!node) return;
+    try {
+      const res = await fetch(API_BASE + "/api/league/views", { method: "POST" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      node.textContent = Number((await res.json()).total).toLocaleString();
+    } catch (err) {
+      node.textContent = "-";
+    }
+  }
+
   window.init = async function init(page) {
+    if (page === "home") countView();
     const body = $("page-body");
     const data = await fetchLeague();
     if (!data) {
