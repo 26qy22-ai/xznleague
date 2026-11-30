@@ -293,6 +293,11 @@
       const card = el("div", "card proof-card");
       const title = "Wk " + (p.week ?? "-") + ": " + p.home + " " + (p.hp ?? "-") + " - " + (p.ap ?? "-") + " " + p.away;
       card.appendChild(el("div", "proof-title", title));
+      if (p.available === false) {
+        card.appendChild(el("p", "muted", "The box score file for this game isn't on the server."));
+        grid.appendChild(card);
+        continue;
+      }
       const link = el("a");
       link.href = API_BASE + p.image;
       link.target = "_blank";
@@ -301,6 +306,9 @@
       img.src = API_BASE + p.image;
       img.alt = title;
       img.loading = "lazy";
+      img.onerror = () => {
+        link.replaceChildren(el("p", "muted", "The box score couldn't be loaded."));
+      };
       link.appendChild(img);
       card.appendChild(link);
       grid.appendChild(card);
@@ -324,7 +332,8 @@
         const list = el("div", "moves");
         for (const it of items) {
           const row = el("div", "move");
-          if (it.text) row.appendChild(el("div", "move-text", it.text));
+          // Transaction cards are pictures, so show the picture alone; text-only posts show their text.
+          if (!it.image && it.text) row.appendChild(el("div", "move-text", it.text));
           if (it.image) {
             const img = el("img", "move-img");
             img.src = it.image;
@@ -450,6 +459,7 @@
   function setMeta(data) {
     document.querySelectorAll("[data-season]").forEach((n) => (n.textContent = data.season));
     document.querySelectorAll("[data-week]").forEach((n) => (n.textContent = data.week));
+    document.querySelectorAll("[data-members]").forEach((n) => (n.textContent = data.members ?? "-"));
     const updated = $("updated");
     if (updated) updated.textContent = "Updated " + new Date(data.updated).toLocaleString();
   }
