@@ -462,6 +462,24 @@
       document.querySelectorAll(".reveal").forEach((n) => io.observe(n));
     }
 
+    // The bot's free host can take a while to wake up, so give each try 20 seconds and retry once.
+    async function fetchLeague() {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 20000);
+        try {
+          const res = await fetch(API_BASE + "/api/league", { cache: "no-cache", signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return await res.json();
+        } catch (err) {
+          clearTimeout(timer);
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 3000));
+        }
+      }
+      return null;
+    }
+
     async function load() {
       revealOnScroll();
       const boxes = ["standings-body", "franchise-body", "schedule-body"].map($);
@@ -469,17 +487,15 @@
         for (const b of boxes) showStatus(b, "The league data isn't connected yet.", true);
         return;
       }
-      try {
-        const res = await fetch(API_BASE + "/api/league", { cache: "no-cache" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
+      const data = await fetchLeague();
+      if (data) {
         setMeta(data);
         renderTicker(data);
         renderStandings(data);
         renderFranchises(data);
         renderSchedule(data);
-      } catch (err) {
-        for (const b of boxes) showStatus(b, "Couldn't load the league data right now. Try again in a minute.", true);
+      } else {
+        for (const b of boxes) showStatus(b, "The league server is waking up. Give it a minute, then refresh the page.", true);
       }
     }
 
