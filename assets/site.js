@@ -642,6 +642,13 @@
     setMeta(data);
     showResetNotice(data);
     renderTicker(data);
-    if (body && RENDERERS[page]) RENDERERS[page](data, body);
+    if (body && RENDERERS[page]) {
+      try {
+        RENDERERS[page](data, body);
+      } catch (err) {
+        console.error(err);
+        showStatus(body, "This page could not be shown: " + (err && err.message ? err.message : err), true);
+      }
+    }
   };
 })();
