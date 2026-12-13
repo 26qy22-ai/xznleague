@@ -51,6 +51,19 @@
     return { w: 0, l: 0, pct: 0, diff: 0, rank: null };
   }
 
+  // Every franchise on the site, so any team name can be shown with its role icon and colours.
+  let teamIndex = [];
+  function findTeam(name) {
+    const low = String(name || "").toLowerCase();
+    return teamIndex.find((f) => String(f.name).toLowerCase() === low) || { name: name, icon: null, colours: [] };
+  }
+
+  // A team name as its Discord role shows it: the role icon, then the name in the role's colours.
+  function teamNode(name, icon) {
+    const f = findTeam(name);
+    return franchiseNode({ name: f.name, icon: icon || f.icon, colours: f.colours });
+  }
+
   function teamGames(data, name) {
     return data.games.filter((g) => g.home === name || g.away === name);
   }
@@ -59,7 +72,9 @@
     const isHome = g.home === name;
     const opp = isHome ? g.away : g.home;
     const row = el("div", "team-game");
-    row.appendChild(el("span", "", "Wk " + (g.week ?? "-") + "  vs " + opp));
+    const matchup = el("span", "");
+    matchup.append("Wk " + (g.week ?? "-") + "  vs ", teamNode(opp));
+    row.appendChild(matchup);
     if (g.status === "scheduled") {
       row.appendChild(el("span", "muted", "Upcoming"));
     } else {
@@ -94,10 +109,7 @@
         const tr = el("tr");
         tr.appendChild(el("td", "rank", r.rank));
         const nameCell = el("td");
-        const teamWrap = el("div", "team-cell");
-        teamWrap.appendChild(iconNode(r.icon, r.name));
-        teamWrap.appendChild(el("span", "", r.name));
-        nameCell.appendChild(teamWrap);
+        nameCell.appendChild(teamNode(r.name, r.icon));
         tr.appendChild(nameCell);
         tr.appendChild(el("td", "num", r.w));
         tr.appendChild(el("td", "num", r.l));
@@ -213,8 +225,9 @@
   function teamCard(data, f) {
     const card = el("div", "card");
     const head = el("div", "franchise-head");
-    head.appendChild(iconNode(f.icon, f.name));
-    head.appendChild(el("h3", "", f.name));
+    const title = el("h3", "");
+    title.appendChild(teamNode(f.name, f.icon));
+    head.appendChild(title);
     head.appendChild(el("span", "tag", f.region));
     card.appendChild(head);
 
@@ -366,16 +379,18 @@
   }
 
   // Transaction text as written, with the franchise name (or its @mention) turned into a franchise chip.
-  function richText(text, f) {
+  function richText(text) {
     const frag = document.createDocumentFragment();
-    if (!f || !f.name) {
-      frag.append(text);
+    const names = teamIndex.map((f) => f.name).filter(Boolean).sort((a, b) => b.length - a.length);
+    if (!names.length || !text) {
+      frag.append(text || "");
       return frag;
     }
-    const pattern = new RegExp("(@?" + f.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "g");
-    for (const part of text.split(pattern)) {
+    const alt = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    for (const part of String(text).split(new RegExp("(@?(?:" + alt + "))", "g"))) {
       if (!part) continue;
-      if (part.replace(/^@/, "") === f.name) frag.appendChild(franchiseNode(f));
+      const bare = part.replace(/^@/, "");
+      if (names.includes(bare)) frag.appendChild(teamNode(bare));
       else frag.append(part);
     }
     return frag;
@@ -394,9 +409,9 @@
     const line = el("div", "move-line");
     const verb = it.kind === "signed" ? " signed to " : it.kind === "demand" ? " demanded a release from " : null;
     if (verb && it.player && it.franchise) {
-      line.append(personNode(it.player), el("span", "move-verb", verb), franchiseNode(it.franchise));
+      line.append(personNode(it.player), el("span", "move-verb", verb), teamNode(it.franchise.name, it.franchise.icon));
     } else {
-      line.appendChild(richText(it.text || "", it.franchise));
+      line.appendChild(richText(it.text || ""));
     }
     row.appendChild(line);
 
@@ -444,7 +459,9 @@
   function scheduleRow(g) {
     const row = el("div", "game");
     row.appendChild(el("div", "wk", "Wk " + (g.week ?? "-")));
-    row.appendChild(el("div", "teams", g.home + " vs " + g.away));
+    const teams = el("div", "teams");
+    teams.append(teamNode(g.home), " vs ", teamNode(g.away));
+    row.appendChild(teams);
     if (g.status === "scheduled") {
       row.appendChild(el("div", "score when", g.time || "TBD"));
       row.appendChild(el("div", "pill scheduled", "Upcoming"));
@@ -539,10 +556,13 @@
     }
     for (let pass = 0; pass < 2; pass++) {
       for (const g of items) {
-        const text = g.status === "scheduled"
-          ? "Wk " + (g.week ?? "-") + ": " + g.home + " vs " + g.away
-          : g.home + " " + (g.hp ?? "-") + " - " + (g.ap ?? "-") + " " + g.away;
-        track.appendChild(el("span", "", text));
+        const span = el("span", "");
+        if (g.status === "scheduled") {
+          span.append("Wk " + (g.week ?? "-") + ": ", teamNode(g.home), " vs ", teamNode(g.away));
+        } else {
+          span.append(teamNode(g.home), " " + (g.hp ?? "-") + " - " + (g.ap ?? "-") + " ", teamNode(g.away));
+        }
+        track.appendChild(span);
       }
     }
   }
@@ -618,6 +638,7 @@
       if (body) showStatus(body, "The league server is waking up. Give it a minute, then refresh the page.", true);
       return;
     }
+    teamIndex = data.franchises || [];
     setMeta(data);
     showResetNotice(data);
     renderTicker(data);
