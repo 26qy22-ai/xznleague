@@ -2,7 +2,7 @@
 // Each page calls init("<page>") and the matching renderer fills #page-body.
 (function () {
   // The bot's public address (no trailing slash).
-  const API_BASE = "https://utilities-xpt1.onrender.com";
+  const API_BASE = "https://worker-production-241f0b49.up.railway.app";
 
   const $ = (id) => document.getElementById(id);
 
